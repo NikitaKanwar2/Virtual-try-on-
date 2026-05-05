@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="du">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- ----------main style------------ -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="ai-stylist.css">
+    <!-- ------------Google Fonts-------------- -->
+    <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- --------------Icon pack font-awesome----------- -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <title>E-Commerce Website</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+        integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+        <!-- ----------tic-tac-toe style and script------------ -->
+        <link rel="stylesheet" href="tic-tac-toe.css">
+        <script src="tic-tac-toe.js"></script>
+</head>
+
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="navbar">
+                <div class="logo" style="display: flex; align-items: center;">
+                <a href="index.html" style="text-decoration:none;">
+                    <h2 style="font-family: 'Outfit', sans-serif; font-size: 32px; font-weight: 800; margin: 0; background: linear-gradient(135deg, #ea580c, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">E-Try Wear</h2>
+                </a>
+            </div>
+                <nav>
+                    <ul id="menu-items" style="margin-right: 15px;">
+                        <li><a href="">Home</a></li>
+                        <li><a href="index2.html">Products</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="register.html">Account</a></li>
+                    </ul>
+                </nav>
+                <div class="theme-icon-container" style="display: inline-block; cursor: pointer; margin-right: 15px;" onclick="toggleTheme()" title="Toggle Dark Mode">
+                    <img id="theme-icon" src="https://cdn-icons-png.flaticon.com/512/3222/3222672.png" alt="Dark Mode" width="28px" height="28px" style="transition: transform 0.3s; vertical-align: middle;">
+                </div>
+                <div class="cart-icon-container" style="position: relative; display: inline-block; cursor: pointer; margin-right: 15px;" onclick="toggleCart()" title="View Cart">
+                    <img src="images/cart.png" alt="cart" width="30px" height="30px" class="cart-img" style="margin-left: 0; vertical-align: middle;">
+                    <span id="cart-badge" style="position: absolute; top: -8px; right: -10px; background: #e8554e; color: white; border-radius: 50%; padding: 2px 6px; font-size: 12px; font-weight: bold; display: none;">0</span>
+                </div>
+                <img src="images/menu.png" alt="menu" width="30px" height="30px" class="menu-icon"
+                    onclick="menutoggle()" style="vertical-align: middle;">
+            </div>
+            <div class="row">
+                <div class="col-md-6 ">
+                    <h1>Try Clothes Virtually <br> Before You Buy</h1>
+                    <p>Enjoy a safe, convenient shopping experience</p>
+                    <p>experience Realistic 3D Try-On Using AR/VR.</p>
+                    <!-- <a href="" class="btn btn-main">Explore Now &#8594;</a> -->
+                    <a href="#featured-products" class="btn btn-main">Explore More &#8594;</a>
+                </div>
+                <div class="col-md-6">
+                    <img src="images/warm-dress-banner.png" alt="banner-image" class="center" style="mix-blend-mode: multiply; border-radius: 15px; box-shadow: 0 10px 30px rgba(234, 88, 12, 0.1);">
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Sustainability Narrative -->
+    <div class="sustainability-banner">
+        <i class="fa fa-leaf"></i>
+        <h2>Why E-TryWear? Sustainable Fashion Tech</h2>
+        <p>Did you know online shopping has a 30% return rate? By enabling <strong>Realistic 3D & AR Virtual Fit Prediction</strong>, we empower users to see exactly how clothes will look, significantly reducing textile return waste and increasing buyer confidence.</p>
+        <br>
+        <!-- tic-tac-toe game button -->
+        <a href="game/tic-tac-toe.html">
+    <button>🎮 Play game</button>
+</a>
+    </div>
+
+    <!-- featured products -->
+    <div class="small-container mt-5">
+        <h2 class="title" id="featured-products">Featured Products</h2>
+        <div class="row horizontal-scroll-wrapper squares">
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div> <!--for fade overlay-->
+                <img src="images/image1.png" alt="T-Shirt">
+                <h5 class="product_name">T-Shirt</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image1.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <!-- above line is changed-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs499</p>
+                <!-- <a href="try.html?model=model/image1.glb" class="btn btn-secondary">Try On</a> -->
+                <!-- <div class="btn btn-secondary" title="Preview Item"><i class="fa fa-cart-plus" aria-hidden="true"></i>
+                    </div> -->
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image2.png" alt="Shirt">
+                <h5 class="product_name">Man Shirt</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image2.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1099</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image3.png" alt="Woman Top">
+                <h5 class="product_name">Woman Top</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image3.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs999</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image4.png" alt="Woman Shirt">
+                <h5 class="product_name">Woman Shirt</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image4.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs799</p>
+            </div>
+        </div>
+        
+        <!-- New Arrivals -->
+        <h2 class="title">New Arrivals</h2>
+        <div class="row">
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/imageA.png" alt="Black Jacket">
+                <h5 class="product_name">Premium Black Jacket</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/imageA.glb" class="btn btn-secondary">Try On</a>
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus" aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs3499</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/imageB.png" alt="Brown Silk Jacket">
+                <h5 class="product_name">Brown Silk Long Jacket</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-half-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/imageB.glb" class="btn btn-secondary">Try On</a>
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus" aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs2899</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/imageC.png" alt="Yellow Hoodie">
+                <h5 class="product_name">Premium Yellow Hoodie</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/imageC.glb" class="btn btn-secondary">Try On</a>
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus" aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs2199</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/imageD.png" alt="Yellow Tube Dress">
+                <h5 class="product_name">Yellow Tube Dress</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/imageD.glb" class="btn btn-secondary">Try On</a>
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus" aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1299</p>
+            </div>
+        </div>
+
+        <!-- Latest products -->
+        <h2 class="title">Latest Products</h2>
+        <div class="row">
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image5.png" alt="Woman Trouser">
+                <h5 class="product_name">Woman Trouser</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image5.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1199</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image6.png" alt="Skirt">
+                <h5 class="product_name">Skirt</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image6.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs990</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image7.png" alt="Man Pant">
+                <h5 class="product_name">Man Pant</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image7.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1499</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image8.png" alt="Shorts">
+                <h5 class="product_name">Shorts</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-half-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image8.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs499</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image9.png" alt="Woman Jeans">
+                <h5 class="product_name">Woman Jeans</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image9.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs2199</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image10.png" alt="Woman Kurti">
+                <h5 class="product_name">Woman Kurti</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image10.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs399</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image11.png" alt="Dress">
+                <h5 class="product_name">Dress</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image11.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs799</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image12.png" alt="Woman Blazer">
+                <h5 class="product_name">Woman Blazer</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image12.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1499</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image13.png" alt="Cardigan">
+                <h5 class="product_name">Cardigan</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-half-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image13.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1299</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image14.png" alt="Lehnga">
+                <h5 class="product_name">Lehnga</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-half-o"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image14.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1099</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image15.png" alt="Man pants">
+                <h5 class="product_name">Man pants</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image15.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1599</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image16.png" alt="Man's Kurta">
+                <h5 class="product_name">Man's Kurta</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image16.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1500</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image17.png" alt="Woman inner wear">
+                <h5 class="product_name">Woman inner wear</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image17.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs300</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image18.png" alt="Man Blazer">
+                <h5 class="product_name">Man Blazer</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-half-o"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image18.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1499</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image19.png" alt="Man Hoddie">
+                <h5 class="product_name">Man Hoddie</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image19.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs1299</p>
+            </div>
+            <div class="col-4 box-container">
+                <div class="image-overlay"></div>
+                <img src="images/image20.png" alt="Man inner wear">
+                <h5 class="product_name">Man inner wear</h5>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <div class="content-details fadeIn-bottom">
+                    <a href="try.html?model=model/image20.glb" class="btn btn-secondary">Try On</a>
+                    <!-- to add try on button on each product-->
+                    <div class="content-btn btn btn-secondary" title="Add to Cart"><i class="fa fa-cart-plus"
+                            aria-hidden="true"></i></div>
+                </div>
+                <p class="price_name">Rs300</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- offer -->
+    <div class="offer">
+        <div class="small-container">
+            <div class="row">
+                <div class="col-6">
+                    <img src="images/bottom-banner.jpg" class="offer-img">
+                </div>
+                <div class="col-6 text-data">
+                    <p>Top Prodcuts you should take it</p>
+                    <h1>Best Product limitd offer!</h1>
+
+                    <a href="" class="btn">Buy Now &#8594;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="locate">
+        <div class="small-container">
+            <div class="row" style="display:flex; justify-content:center;">
+                <div style="width: 100%; max-width: 800px; text-align: center;">
+                    <h3>Find Us Here</h3>
+                    <p style="margin-bottom: 20px;">Sharda University, Greater Noida</p>
+                    <div style="border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                        <iframe width="100%" height="450" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://maps.google.com/maps?q=Sharda%20University,%20Greater%20Noida&t=&z=14&ie=UTF8&iwloc=&output=embed" style="border:0; display:block;"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- brands -->
+    <div class="brands">
+        <div class="small-container">
+            <div class="row">
+                <div class="col-3">
+                    <img src="images/amazon_PNG24.png" alt="amazon logo">
+                </div>
+                <div class="col-3">
+                    <img src="images/apple_logo_PNG19675.png" alt="apple logo">
+                </div>
+                <div class="col-3">
+                    <img src="images/mastercard_PNG7.png" alt="mastercard logo">
+                </div>
+                <div class="col-3">
+                    <img src="images/paypal_PNG19.png" alt="mastercard logo">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- -------footer------ -->
+    <div class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="footer-col-1">
+                    <h3>Download our app</h3>
+                    <p>here!</p>
+                    <!-- <p>Top G5  Enabled Prodcuts with good support</p> -->
+                    <div class="app-logo">
+                        <img src="images/playstore.png" alt="">
+                        <img src="images/appstore.png" alt="">
+                    </div>
+                </div>
+                <div class="footer-col-2">
+                    <img src="images" alt="">
+                    <p>New Fashion enabled product?</p>
+                </div>
+                <div class="footer-col-3">
+                    <h3>Useful Links</h3>
+                    <ul>
+                        <li>Coupons</li>
+                        <li>Blog Post</li>
+                        <li>Return Policy</li>
+                        <li>Join Affiliate</li>
+                        <li><a href="admin-dashboard.html" style="color:var(--accent); font-weight:bold;">Admin Dashboard</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col-4">
+                    <h3>Follow Us</h3>
+                    <ul>
+                        <li>Facebook</li>
+                        <li>Twitter</li>
+                        <li>Instagram</li>
+                        <li>YouTube</li>
+                    </ul>
+                </div>
+            </div>
+            <hr>
+            <p class="copyright">© 2025-2026, E-TryWear.com, Inc. or its affiliates</p>
+        </div>
+    </div>
+    <script src="main.js"></script>
+    <script src="ai-stylist.js"></script>
+    <script>
+function openGame() {
+    window.location.href = "tic-tac-toe.html";
+}
+</script>
+    <!--Load the API from the specified URL
+            * The async attribute allows the browser to render the page while the API loads
+            * The key parameter will contain your own API key (which is not needed for this tutorial)
+            * The callback parameter executes the initMap() function
+            -->
+</body>
+
+</html>

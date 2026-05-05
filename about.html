@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="About me page">
+  <meta name="keywords" content="about me, portfolio, StyleBay">
+  <title>About Us | StyleBay</title>
+
+  <!-- Modern Font Integrations -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@400;700;800&display=swap"
+    rel="stylesheet">
+  <!-- FontAwesome for robust social icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* =========================
+       GLOBAL & CSS VARIABLES
+       ========================= */
+    :root {
+      --bg-color: #fff8f0;
+      --card-bg: rgba(255, 255, 255, 0.7);
+      --card-border: rgba(0, 0, 0, 0.05);
+      --accent: #ea580c;
+      --text-main: #292524;
+      --text-muted: #78716c;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-body);
+      background: var(--bg-color);
+      background-image: radial-gradient(circle at top right, #fed7aa, transparent 50%),
+                        radial-gradient(circle at bottom left, #ffd6a5, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* =========================
+       NAVIGATION
+       ========================= */
+    header {
+      width: 100%;
+      padding: 20px 0;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .branding h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 24px;
+      color: var(--text-main);
+      letter-spacing: 1px;
+    }
+
+    .branding h1 span {
+      color: var(--accent);
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 30px;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover,
+    nav .current a {
+      color: var(--accent);
+    }
+
+    /* =========================
+       MAIN SHOWCASE
+       ========================= */
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 20px;
+      width: 100%;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 50px;
+      max-width: 800px;
+      width: 100%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      animation: floatIn 0.8s ease-out forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    @keyframes floatIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Profile Section */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 40px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 40px;
+    }
+
+    .profile-img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--card-border);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    }
+
+    .profile-info h1 {
+      margin: 0 0 10px 0;
+      font-family: var(--font-display);
+      font-size: 36px;
+      color: var(--text-main);
+    }
+
+    .profile-info p {
+      margin: 0;
+      font-size: 18px;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    /* Hobbies Section */
+    .hobbies {
+      margin-bottom: 40px;
+    }
+
+    .hobbies h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      margin-bottom: 20px;
+      color: var(--text-main);
+    }
+
+    .hobby-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .hobby-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hobby-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .hobby-card i {
+      font-size: 24px;
+      color: var(--accent);
+      margin-bottom: 15px;
+    }
+
+    .hobby-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 18px;
+      font-family: var(--font-display);
+    }
+
+    .hobby-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Social Section */
+    .social-section h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      margin-bottom: 20px;
+      color: var(--text-main);
+    }
+
+    .social-links {
+      display: flex;
+      gap: 15px;
+    }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      padding: 12px 24px;
+      border-radius: 30px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .social-btn i {
+      font-size: 20px;
+    }
+
+    .social-btn:hover {
+      background: var(--accent);
+      color: #0f172a;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+      transform: scale(1.05);
+    }
+
+    /* =========================
+       FOOTER
+       ========================= */
+    footer {
+      width: 100%;
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      border-top: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .profile-header {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .glass-card {
+        padding: 30px 20px;
+      }
+
+      .profile-info h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="nav-container">
+      <div class="branding">
+        <h1>E-Try<span>Wear</span></h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li class="current"><a href="about.html">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Showcase -->
+  <main>
+    <div class="glass-card">
+
+      <!-- Profile Header -->
+      <div class="profile-header">
+        <img src="img/mb1.jpg" alt="Profile" class="profile-img"
+          onerror="this.src='https://via.placeholder.com/120?text=Profile'">
+        <div class="profile-info">
+          <h1>Nikita & Aditya</h1>
+          <p>Developers & Students at Sharda University</p>
+        </div>
+      </div>
+
+      <!-- Hobbies Grid -->
+      <div class="hobbies">
+        <h2>What We Do</h2>
+        <div class="hobby-grid">
+
+          <div class="hobby-card">
+            <i class="fa-solid fa-code"></i>
+            <h3>Coding</h3>
+            <p>We love building interactive websites and innovative architecture projects together during our college
+              tenure.</p>
+          </div>
+
+          <div class="hobby-card">
+            <i class="fa-solid fa-podcast"></i>
+            <h3>Business</h3>
+            <p>We run our own Airbnb business, managing and hosting premium stays.
+              From creating aesthetic spaces to ensuring great guest experiences,
+              we focus on comfort, quality, and hospitality.</p>
+          </div>
+
+          <div class="hobby-card">
+            <i class="fa-solid fa-book-open-reader"></i>
+            <h3>Reading</h3>
+            <p>There is nothing more relaxing than curling up with a good book and expanding our imagination after a
+              long day.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Socials -->
+      <div class="social-section">
+        <h2>Connect With Us</h2>
+        <div class="social-links">
+          <a href="#" class="social-btn">
+            <i class="fa-brands fa-facebook-f"></i> Facebook
+          </a>
+          <a href="#" class="social-btn">
+            <i class="fa-brands fa-instagram"></i> Instagram
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>Nikita & Aditya | Copyright &copy; 2026 E-TryWear</p>
+  </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,23 @@
+# Virtual environment
+venv/
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+*.textClipping
+
+# Large files (exceed GitHub 100MB limit)
+Final year project/
+model/*.glb
+pose_landmarker.task
+pose_landmarker_lite.task
+
+# IDE
+.vscode/
+
+# Scratch/temp
+scratch/
+
+# Processed images
+processed_test.jpg

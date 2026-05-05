@@ -1,0 +1,108 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@400;700;800&display=swap');
+
+/* Global Reset for Bootstrap integration */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #fff8f0;
+    background-image: radial-gradient(circle at top right, #fed7aa, transparent 50%),
+                      radial-gradient(circle at bottom left, #ffd6a5, transparent 50%);
+    background-attachment: fixed;
+    color: #292524;
+}
+
+h1, h2, h3, h4, h5, h6, .section-header {
+    font-family: 'Outfit', sans-serif;
+    color: #292524 !important;
+}
+
+/* Glassmorphic Navbar Override */
+.bg-light {
+    background: rgba(255, 255, 255, 0.5) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+/* Alert info */
+.alert {
+    margin-bottom: 0px;
+}
+.alert-info {
+    color: #ffffff;
+    background: linear-gradient(135deg, #f97316, #fb923c);
+    border: none;  
+}
+
+.alert p{
+    text-align: center; 
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Nav bar */
+.navbar img{
+    height: 50px;
+    border-radius: 8px;
+}
+.removed button {
+    background: linear-gradient(135deg, #f97316, #fb923c);
+    color: #ffffff;
+    border: none;
+    border-radius: 20px;
+    padding: 5px 20px;
+    transition: all 0.3s ease;
+}
+.removed button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(234, 88, 12, 0.3);
+}
+
+/* Carousel Images */
+.carousel-control-prev-icon, .carousel-control-next-icon {
+    background-color: #ea580c;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+/* SELECT QUANTITY DROPDOWN & ADD TO CART BUTTON HERE  */
+.custom-select{
+    width: auto;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.add-to-cart button {
+    background: linear-gradient(135deg, #f97316, #fb923c);
+    border: none;
+    border-radius: 25px;
+    padding: 10px 25px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+.add-to-cart button:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(234, 88, 12, 0.3);
+    color: #ffffff;
+}
+
+/* Secondary Buttons */
+.btn-secondary {
+    background: rgba(0,0,0,0.7);
+    border: none;
+    border-radius: 20px;
+    transition: all 0.3s;
+}
+.btn-secondary:hover {
+    background: #ea580c;
+    transform: translateY(-2px);
+}
+
+/* Footer Override */
+.my-footer, footer {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(0,0,0,0.05);
+    padding: 20px 0;
+    text-align: center;
+    color: #78716c;
+}

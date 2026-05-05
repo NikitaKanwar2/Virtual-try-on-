@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>E-TryWear | Virtual Try-On</title>
+
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', Arial, sans-serif;
+            background: #fff8f0;
+            background-image: radial-gradient(circle at top right, #fed7aa, transparent 50%), radial-gradient(circle at bottom left, #ffd6a5, transparent 50%);
+            color: #292524;
+            text-align: center;
+        }
+
+        [data-theme="dark"] body {
+            background: #1c1917;
+            background-image: radial-gradient(circle at top right, #431407, transparent 50%), radial-gradient(circle at bottom left, #7c2d12, transparent 50%);
+            color: #f5f5f4;
+        }
+
+        .ar-container {
+            position: relative;
+            width: 400px;
+            height: 700px;
+            margin: auto;
+        }
+
+
+        video,
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            transform: scaleX(-1);
+        }
+
+        model-viewer {
+            position: absolute;
+            top: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            transform-origin: 50% 10%;
+            width: 400px;
+            height: 550px;
+            background: transparent;
+            pointer-events: auto;
+        }
+
+        #avatarModel {
+            z-index: 1;
+        }
+
+        #dressModel {
+            z-index: 2;
+        }
+
+        #dressBottomModel {
+            z-index: 2;
+        }
+
+        .controls {
+            margin-top: 15px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- New Premium Upload Section Styles --- */
+        .upload-zone {
+            border: 2px dashed rgba(168, 85, 247, 0.4);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #a855f7;
+            background: rgba(168, 85, 247, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .upload-zone i {
+            font-size: 32px;
+            color: #a855f7;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .upload-zone p {
+            margin: 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        [data-theme="dark"] .upload-zone p {
+            color: #ccc;
+        }
+
+        .quick-samples {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .sample-item {
+            width: 50px;
+            height: 65px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.2s;
+            object-fit: cover;
+            background: #fff;
+        }
+
+        .sample-item:hover {
+            border-color: #a855f7;
+            transform: scale(1.1);
+        }
+
+        .ai-status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-top: 5px;
+        }
+
+        .status-online { background: #dcfce7; color: #166534; }
+        .status-offline { background: #fee2e2; color: #991b1b; }
+        .status-processing { background: #fef9c3; color: #854d0e; }
+
+        @keyframes pulse-ai {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .ai-processing {
+            animation: pulse-ai 1.5s infinite ease-in-out;
+            border: 2px solid #a855f7 !important;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Main Amazon Layout -->
+    <div class="amazon-layout-container"
+        style="display: flex; flex-wrap: wrap; max-width: 1200px; margin: 40px auto; padding: 0 20px; text-align: left; gap: 40px; align-items: stretch;">
+
+        <!-- LEFT COLUMN: The AR Camera -->
+        <div class="left-col"
+            style="flex: 1; min-width: 400px; display: flex; flex-direction: column; align-items: center;">
+
+            <div class="ar-container">
+                <!-- Camera -->
+                <video id="camera" autoplay></video>
+                <!-- Camera Kit Canvas (Live AR) -->
+                <canvas id="ar-canvas"
+                    style="display:none; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; transform: scaleX(-1); position: absolute; z-index: 0;"></canvas>
+                <!-- Uploaded image -->
+                <img id="uploadedImage" style="display:none;">
+                <!-- Camera Try-On Model (Top) -->
+                <model-viewer id="dressModel" src="model/image.glb" camera-controls disable-zoom ar
+                    ar-modes="webxr scene-viewer quick-look" interaction-prompt="none"></model-viewer>
+                <!-- Camera Try-On Model (Bottom) -->
+                <model-viewer id="dressBottomModel" src="" camera-controls disable-zoom ar
+                    ar-modes="webxr scene-viewer quick-look" interaction-prompt="none"
+                    style="display:none;"></model-viewer>
+                <!-- Avatar Try-On Model -->
+                <model-viewer id="avatarModel" src="model/avatar.glb" camera-controls ar
+                    ar-modes="webxr scene-viewer quick-look" interaction-prompt="none"
+                    style="display:none;"></model-viewer>
+            </div>
+
+            <button onclick="takeSnapshot()"
+                style="width: 100%; max-width: 400px; margin-top: 20px; background: linear-gradient(135deg, #10b981, #34d399); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);"><i
+                    class="fas fa-camera"></i> Save Snapshot</button>
+        </div>
+
+        <!-- RIGHT COLUMN: Amazon style details & Customizer -->
+        <div class="right-col" style="flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 20px;">
+
+            <!-- Header -->
+            <div style="border-bottom: 1px solid #ccc; padding-bottom: 20px;">
+                <a href="index.html" style="color: #007185; text-decoration: none; font-size: 14px;">Visit the E-TryWear
+                    Store</a>
+                <h1 id="product-title"
+                    style="margin: 5px 0 10px 0; font-size: 24px; font-weight: 500; font-family: Arial, sans-serif;">
+                    Premium Virtual Garment Model</h1>
+                <div id="product-price" style="font-size: 28px; font-weight: bold; color: #b12704;">₹2,625</div>
+                <p style="margin: 5px 0 0 0; font-size: 14px; color: #565959;">Inclusive of all taxes</p>
+            </div>
+
+            <!-- Color Customizer -->
+            <div>
+                <h4 style="margin: 0 0 10px 0; font-size: 15px; font-weight: bold;">Colour: <span
+                        style="font-weight: normal; color: #555;">Custom</span></h4>
+                <div style="display:flex; gap:10px;">
+                    <button onclick="changeColor('#ffffff')"
+                        style="background:#ffffff; border: 1px solid #ccc; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;"
+                        title="White"></button>
+                    <button onclick="changeColor('#ff0033')"
+                        style="background:#ff0033; border: 1px solid #ccc; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;"
+                        title="Red"></button>
+                    <button onclick="changeColor('#1d4ed8')"
+                        style="background:#1d4ed8; border: 1px solid #ccc; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;"
+                        title="Blue"></button>
+                    <button onclick="changeColor('#15803d')"
+                        style="background:#15803d; border: 1px solid #ccc; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;"
+                        title="Green"></button>
+                    <button onclick="changeColor('#171717')"
+                        style="background:#171717; border: 1px solid #ccc; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;"
+                        title="Black"></button>
+                </div>
+            </div>
+
+            <!-- Sizing -->
+            <div style="display: flex; gap: 20px;">
+                <div>
+                    <h4 style="margin: 0 0 10px 0; font-size: 15px;">Size (Upper):</h4>
+                    <select id="upperSizeSelect" onchange="updateScales()"
+                        style="padding: 5px 10px; border-radius: 5px; border: 1px solid #ccc; cursor: pointer;">
+                        <option value="S">S</option>
+                        <option value="M" selected>M</option>
+                        <option value="L">L</option>
+                        <option value="XL">XL</option>
+                        <option value="XXL">XXL</option>
+                    </select>
+                </div>
+                <div>
+                    <h4 style="margin: 0 0 10px 0; font-size: 15px;">Size (Bottom):</h4>
+                    <select id="bottomSizeSelect" onchange="updateScales()"
+                        style="padding: 5px 10px; border-radius: 5px; border: 1px solid #ccc; cursor: pointer;">
+                        <option value="S">S</option>
+                        <option value="M" selected>M</option>
+                        <option value="L">L</option>
+                        <option value="XL">XL</option>
+                        <option value="XXL">XXL</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Lighting -->
+            <div>
+                <h4 style="margin: 0 0 10px 0; font-size: 15px;">Environment Lighting:</h4>
+                <input type="range" min="0.1" max="2.5" step="0.1" value="1" oninput="adjustLighting(this.value)"
+                    style="width: 100%; max-width: 300px; cursor: pointer;">
+            </div>
+
+            <!-- Product Details -->
+            <div style="border-top: 1px solid #ccc; padding-top: 15px;">
+                <h4 style="margin: 0 0 10px 0; font-size: 16px;">Product details</h4>
+                <ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #0f1111;">
+                    <li><b>Material composition:</b> 100% Premium Cotton</li>
+                    <li><b>Pattern:</b> Solid/Customizable</li>
+                    <li><b>Fit type:</b> Tailored Regular Fit</li>
+                    <li><b>Care instructions:</b> Machine Wash</li>
+                    <li><b>Country of Origin:</b> India</li>
+                </ul>
+            </div>
+
+            <!-- Buy Buttons -->
+            <div style="margin-top: 15px;">
+                <button id="add-cart-btn" onclick="addToCart(false)"
+                    style="width: 100%; max-width: 300px; background: #ffd814; border: 1px solid #fcd200; border-radius: 20px; padding: 10px; font-size: 16px; cursor: pointer; color: #111; box-shadow: 0 2px 5px rgba(213,217,217,.5); margin-bottom: 10px; transition: all 0.3s;">Add
+                    to Cart</button>
+                <button onclick="addToCart(true)"
+                    style="width: 100%; max-width: 300px; background: #ffa41c; border: 1px solid #ff8f00; border-radius: 20px; padding: 10px; font-size: 16px; cursor: pointer; color: #111; box-shadow: 0 2px 5px rgba(213,217,217,.5);">Buy
+                    Now</button>
+            </div>
+
+            <!-- Extra Controls / Buttons -->
+            <div
+                style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; background: rgba(0,0,0,0.05); padding: 15px; border-radius: 8px;">
+                <h4 style="margin: 0; font-size: 14px;">Virtual Camera Controls</h4>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button id="liveCameraBtn" onclick="startCamera()" style="background: #e3e6e6; border: 1px solid #888; border-radius: 5px; padding: 5px 10px; cursor: pointer;">Live Camera</button>
+                <button id="snapchatBtn" onclick="openLensStudio()" style="background: #FFFC00; border: 1px solid #000; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-weight: bold; color: black;"><i class="fab fa-snapchat"></i> Try in Snapchat</button>
+                <button onclick="tryViaPythonBackend()" id="pythonAIBtn" style="background: linear-gradient(135deg, #a855f7, #ec4899); color: white; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-weight: bold;"><i class="fas fa-magic"></i> AI Try-On (Python)</button>
+                    <select id="avatarSelect" onchange="tryAvatar(this.value)"
+                        style="padding: 5px; border: 1px solid #888; border-radius: 5px; cursor: pointer;">
+                        <option value="" disabled selected>Try by Avatar</option>
+                        <option value="male">Male Avatar</option>
+                        <option value="female">Female Avatar</option>
+                    </select>
+                    <select id="bottomSelect" onchange="tryBottom(this.value)"
+                        style="padding: 5px; border: 1px solid #888; border-radius: 5px; cursor: pointer;">
+                        <option value="" disabled selected>Pair with Bottoms...</option>
+                        <option value="model/image9.glb">Woman Jeans</option>
+                        <option value="model/image5.glb">Woman Trousers</option>
+                        <option value="model/image6.glb">Woman Skirt</option>
+                        <option value="model/image14.glb">Lehenga Bottom</option>
+                        <option value="model/image7.glb">Man Pants</option>
+                        <option value="model/image8.glb">Man Shorts</option>
+                        <option value="none">Remove Bottom</option>
+                    </select>
+                    <button onclick="toggleTop()" id="toggleTopBtn"
+                        style="background: #e3e6e6; border: 1px solid #888; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Remove
+                        Upper</button>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <label style="font-size: 14px; font-weight: bold; margin-bottom: 8px; display: block;">2D Try-On Experience</label>
+                    
+                    <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p><strong>Click to upload</strong> or drag and drop</p>
+                        <p style="font-size: 12px; opacity: 0.7;">PNG, JPG up to 10MB</p>
+                        <input type="file" id="fileInput" accept="image/*" onchange="tryByImage(event)" style="display: none;">
+                    </div>
+
+                    <div id="aiStatus" class="ai-status-indicator status-offline">
+                        <i class="fas fa-circle"></i> AI Backend: Offline
+                    </div>
+
+                    <div class="quick-samples">
+                        <img src="model/male_pic.png" class="sample-item" title="Male Sample" onclick="setSample('model/male_pic.png')">
+                        <img src="model/female_pic.png" class="sample-item" title="Female Sample" onclick="setSample('model/female_pic.png')">
+                        <div class="sample-item" style="display: flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(0,0,0,0.05);" title="Reset Camera" onclick="startCamera()">
+                            <i class="fas fa-sync-alt" style="margin: 0; font-size: 18px;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    </div>
+
+    <script>
+        // --- Snap Camera Kit AR Configuration ---
+        const AR_CONFIG = {
+            apiToken: 'YOUR_SNAP_API_TOKEN',
+            lensId: 'YOUR_LENS_ID',
+            lensGroupId: 'YOUR_LENS_GROUP_ID'
+        };
+        let cameraKitSession = null;
+
+        /* Load selected cloth */
+        const params = new URLSearchParams(window.location.search);
+
+        const cloth = params.get("model") || "model/image1.glb";
+
+        // Map products dynamically based on index.html listings
+        const productDatabase = {
+            "model/image1.glb": { title: "T-Shirt", price: "₹499" },
+            "model/image2.glb": { title: "Man Shirt", price: "₹1,099" },
+            "model/image3.glb": { title: "Woman Top", price: "₹999" },
+            "model/image4.glb": { title: "Woman Shirt", price: "₹799" },
+            "model/image5.glb": { title: "Woman Trouser", price: "₹1,199" },
+            "model/image6.glb": { title: "Skirt", price: "₹990" },
+            "model/image7.glb": { title: "Man Pant", price: "₹1,499" },
+            "model/image8.glb": { title: "Shorts", price: "₹499" },
+            "model/image9.glb": { title: "Woman Jeans", price: "₹2,199" },
+            "model/image10.glb": { title: "Woman Kurti", price: "₹399" },
+            "model/image11.glb": { title: "Dress", price: "₹799" },
+            "model/image12.glb": { title: "Woman Blazer", price: "₹1,499" },
+            "model/image13.glb": { title: "Cardigan", price: "₹1,299" },
+            "model/image14.glb": { title: "Lehnga", price: "₹1,099" },
+            "model/image15.glb": { title: "Man pants", price: "₹1,599" },
+            "model/image16.glb": { title: "Man's Kurta", price: "₹1,500" },
+            "model/image17.glb": { title: "Woman inner wear", price: "₹300" },
+            "model/image18.glb": { title: "Man Blazer", price: "₹1,499" },
+            "model/image19.glb": { title: "Man Hoddie", price: "₹1,299" },
+            "model/image20.glb": { title: "Man inner wear", price: "₹300" },
+            "model/imageA.glb": { title: "Premium Black Jacket", price: "₹3,499" },
+            "model/imageB.glb": { title: "Brown Silk Long Jacket", price: "₹2,899" },
+            "model/imageC.glb": { title: "Premium Yellow Hoodie", price: "₹2,199" },
+            "model/imageD.glb": { title: "Yellow Tube Dress", price: "₹1,299" }
+        };
+
+        if (productDatabase[cloth]) {
+            document.getElementById("product-title").innerText = productDatabase[cloth].title;
+            document.getElementById("product-price").innerText = productDatabase[cloth].price;
+        }
+
+        // Show/Hide buttons based on product category
+        const newArrivals = ["model/imageA.glb", "model/imageB.glb", "model/imageC.glb", "model/imageD.glb"];
+        
+        document.addEventListener("DOMContentLoaded", () => {
+            const liveBtn = document.getElementById("liveCameraBtn");
+            const aiBtn = document.getElementById("pythonAIBtn");
+            const snapBtn = document.getElementById("snapchatBtn");
+            const dressModel = document.getElementById("dressModel");
+            const bottomModel = document.getElementById("dressBottomModel");
+
+            if (newArrivals.includes(cloth)) {
+                // For New Arrivals: Show the product PNG image by default (no live camera)
+                if (liveBtn) liveBtn.style.display = "none";
+                if (aiBtn) aiBtn.style.display = "none";
+                if (dressModel) dressModel.style.display = "none";
+                if (bottomModel) bottomModel.style.display = "none";
+
+                // Hide the live camera video and show product PNG instead
+                const cameraEl = document.getElementById("camera");
+                const uploadedImg = document.getElementById("uploadedImage");
+                if (cameraEl) cameraEl.style.display = "none";
+                if (uploadedImg) {
+                    // Derive PNG path from the model path: model/imageA.glb → images/imageA.png
+                    uploadedImg.src = cloth.replace("model/", "images/").replace(".glb", ".png");
+                    uploadedImg.style.display = "block";
+                    uploadedImg.style.objectFit = "contain";
+                    uploadedImg.style.transform = "scaleX(1)"; // no mirror
+                }
+
+                if (snapBtn) {
+                    snapBtn.innerHTML = "📷 Live Camera";
+                    snapBtn.style.background = "#e3e6e6";
+                    snapBtn.style.color = "#111";
+                    snapBtn.style.border = "1px solid #888";
+                    snapBtn.style.fontWeight = "normal";
+                    snapBtn.style.display = "inline-block";
+                }
+            } else {
+                // For Standard Products: Use Local Camera/AI and hide Snapchat button
+                if (snapBtn) snapBtn.style.display = "none";
+                if (liveBtn) liveBtn.style.display = "inline-block";
+                if (aiBtn) aiBtn.style.display = "inline-block";
+            }
+        });
+
+        // Define female-only clothes that shouldn't have a male avatar option
+        const femaleOnlyModels = [
+            "model/image3.glb", "model/image4.glb", "model/image5.glb",
+            "model/image6.glb", "model/image9.glb", "model/image10.glb",
+            "model/image11.glb", "model/image13.glb", "model/image14.glb",
+            "model/imageA.glb", "model/imageB.glb", "model/imageD.glb"
+        ];
+
+        // Remove male avatar option for specific female-only clothes
+        if (femaleOnlyModels.includes(cloth)) {
+            let avatarSelect = document.getElementById("avatarSelect");
+            for (let i = 0; i < avatarSelect.options.length; i++) {
+                if (avatarSelect.options[i].value === "male") {
+                    avatarSelect.remove(i);
+                    break;
+                }
+            }
+        }
+
+        // Shopping Cart Logic mapped to index.html Cart
+        function addToCart(isBuyNow) {
+            let title = document.getElementById("product-title").innerText;
+            let priceText = document.getElementById("product-price").innerText;
+            let price = parseFloat(priceText.replace(/[^0-9.]/g, '')) || 0;
+
+            // Read selected sizes
+            let upperSize = document.getElementById("upperSizeSelect").value || "M";
+            let bottomSize = document.getElementById("bottomSizeSelect").value || "M";
+            let sizeLabel = "Size: " + upperSize;
+            // If a bottom is also selected, include it
+            let bottomModel = document.getElementById("dressBottomModel");
+            if (bottomModel && bottomModel.src && bottomModel.style.display !== "none") {
+                sizeLabel += " / Bottom: " + bottomSize;
+            }
+
+            // Convert e.g. "model/image2.glb" -> "images/image2.png"
+            let imageSrc = cloth.replace('model/', 'images/').replace('.glb', '.png');
+
+            // Append to styleBayCart array in LocalStorage
+            // Use name + size as unique key so different sizes are separate cart entries
+            let cart = JSON.parse(localStorage.getItem('styleBayCart')) || [];
+            let existingItem = cart.find(item => item.name === title && item.size === sizeLabel);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name: title, price: price, image: imageSrc, quantity: 1, size: sizeLabel });
+            }
+            localStorage.setItem('styleBayCart', JSON.stringify(cart));
+
+            if (isBuyNow) {
+                window.location.href = "index.html";
+            } else {
+                // Visual Button Feedback
+                let btn = document.getElementById("add-cart-btn");
+                let originalText = btn.innerHTML;
+                btn.innerHTML = '✔ Added to Cart!';
+                btn.style.background = "#fff";
+                btn.style.borderColor = "#22c55e";
+                btn.style.color = "#22c55e";
+
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = "#ffd814";
+                    btn.style.borderColor = "#fcd200";
+                    btn.style.color = "#111";
+                }, 1500);
+            }
+        }
+
+        /* show cloth on camera */
+        document.getElementById("dressModel").src = cloth;
+
+        /* Camera mode — each New Arrival product has its own dedicated Snapchat Lens */
+        function openLensStudio() {
+            const lensUrls = {
+                "model/imageA.glb": "https://lens.snap.com/experience/ec99dd5b-257d-4186-8274-3ad5642545a3", // 1A - Premium Black Jacket
+                "model/imageB.glb": "https://lens.snap.com/experience/a7fbbec8-7279-44f5-8ba8-65bb5b76641c", // 2B - Brown Silk Long Jacket
+                "model/imageC.glb": "https://lens.snap.com/experience/17e27edf-7fa7-46c4-8306-dab38cd2aeee", // 3C - Premium Yellow Hoodie
+                "model/imageD.glb": "https://lens.snap.com/experience/128c5695-c32a-48b1-b036-b25e898a68fa"  // 4D - Yellow Tube Dress
+            };
+            const lensStudioUrl = lensUrls[cloth] || lensUrls["model/imageA.glb"];
+            window.open(lensStudioUrl, "_blank");
+        }
+
+        /* Camera mode */
+        async function startCamera() {
+            document.getElementById("uploadedImage").style.display = "none";
+            document.getElementById("avatarModel").style.display = "none";
+            document.getElementById("dressModel").style.display = "block";
+
+            if (document.getElementById("dressBottomModel").src) {
+                document.getElementById("dressBottomModel").style.display = "block";
+            }
+
+            // Set position for live human camera feed to prevent face occlusion
+            document.getElementById("dressModel").style.top = "215px";
+            document.getElementById("dressBottomModel").style.top = "400px";
+
+            updateScales();
+
+            try {
+                if (AR_CONFIG.apiToken === 'YOUR_SNAP_API_TOKEN') {
+                    throw new Error("Using placeholder Camera Kit credentials. Defaulting to legacy fallback.");
+                }
+
+                // Try initializing Camera Kit
+                const sdk = await import('https://cdn.jsdelivr.net/npm/@snap/camera-kit/+esm');
+                const cameraKit = await sdk.bootstrapCameraKit({ apiToken: AR_CONFIG.apiToken });
+                cameraKitSession = await cameraKit.createSession();
+
+                document.getElementById("camera").style.display = "none";
+                let arAlert = document.getElementById("camerakit-alert");
+                if (arAlert) arAlert.style.display = "none";
+
+                // Pipe active session to the canvas
+                const canvas = document.getElementById("ar-canvas");
+                const liveOutput = cameraKitSession.output.live;
+                if (canvas) {
+                    canvas.replaceWith(liveOutput);
+                }
+                liveOutput.id = "ar-canvas";
+                liveOutput.style.cssText = "display:block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; transform: scaleX(-1); position: absolute; z-index: 0; left: 0; top: 0;";
+
+                const mediaStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const source = await cameraKit.createMediaStreamSource(mediaStream);
+                await cameraKitSession.setSource(source);
+                source.play();
+
+                // Load lens
+                const lens = await cameraKit.lensRepository.loadLens(AR_CONFIG.lensId, AR_CONFIG.lensGroupId);
+                await cameraKitSession.applyLens(lens);
+
+                // Hide legacy model-viewer as Lens handles it natively
+                document.getElementById("dressModel").style.display = "none";
+                document.getElementById("dressBottomModel").style.display = "none";
+
+            } catch (e) {
+                console.log("Snap Camera Kit Alert:", e.message);
+
+                // Fallback to legacy video grabber
+                let arCanvas = document.getElementById("ar-canvas");
+                if (arCanvas) arCanvas.style.display = "none";
+                document.getElementById("camera").style.display = "block";
+
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(stream => {
+                        document.getElementById("camera").srcObject = stream;
+                        // Start Face Tracking for dynamic movement
+                        startFaceTracking();
+                    }).catch(err => {
+                        console.error("Camera access denied:", err);
+                    });
+            }
+        }
+
+        // --- Dynamic Body/Face Tracking ---
+        let faceDetection;
+        let isTracking = false;
+
+        async function startFaceTracking() {
+            isTracking = true;
+            if (!faceDetection) {
+                faceDetection = new FaceDetection({
+                    locateFile: (file) => {
+                        return `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`;
+                    }
+                });
+
+                faceDetection.setOptions({
+                    model: 'short',
+                    minDetectionConfidence: 0.5
+                });
+
+                faceDetection.onResults((results) => {
+                    if (!isTracking) return;
+
+                    const dressModel = document.getElementById("dressModel");
+                    const dressBottomModel = document.getElementById("dressBottomModel");
+                    let targetLeft = 50; // Default to center
+
+                    if (results.detections.length > 0) {
+                        const box = results.detections[0].boundingBox;
+                        // Get center X (works for different version formats of boundingBox)
+                        const xCenter = box.xCenter !== undefined ? box.xCenter : (box.xMin + box.width / 2);
+
+                        // Video is mirrored horizontally, so visual X is inverted
+                        const visualX = 1 - xCenter;
+                        targetLeft = visualX * 100;
+
+                        // Clamp it slightly so the clothes don't disappear off screen entirely
+                        targetLeft = Math.max(30, Math.min(70, targetLeft));
+                    }
+
+                    // Smoothly interpolate the CSS 'left' property
+                    let currentLeft = parseFloat(dressModel.style.left) || 50;
+                    let newLeft = currentLeft + (targetLeft - currentLeft) * 0.15;
+
+                    dressModel.style.left = `${newLeft}%`;
+                    dressBottomModel.style.left = `${newLeft}%`;
+                });
+                await faceDetection.initialize();
+            }
+
+            const video = document.getElementById("camera");
+            async function trackFrame() {
+                if (!isTracking) return;
+
+                if (video.style.display !== "none" && video.readyState >= 2) {
+                    try {
+                        await faceDetection.send({ image: video });
+                    } catch (e) {
+                        // Ignore transient errors
+                    }
+                }
+                // Throttle slightly by using requestAnimationFrame
+                requestAnimationFrame(trackFrame);
+            }
+            trackFrame();
+        }
+
+        /* Image mode */
+        function tryByImage(event) {
+            const file = event.target.files[0];
+            if (file) handleImageFile(file);
+        }
+
+        function setSample(src) {
+            isTracking = false;
+            document.getElementById("camera").style.display = "none";
+            let arCanvas = document.getElementById("ar-canvas");
+            if (arCanvas) arCanvas.style.display = "none";
+
+            const img = document.getElementById("uploadedImage");
+            img.src = src;
+            img.style.display = "block";
+            img.style.objectFit = "contain";
+            img.style.transform = "scaleX(1)";
+
+            document.getElementById("dressModel").style.display = "block";
+            document.getElementById("dressModel").style.left = "50%";
+            document.getElementById("dressModel").style.top = src.includes("female") ? "220px" : "215px";
+            
+            updateScales();
+        }
+
+        function handleImageFile(file) {
+            isTracking = false;
+            document.getElementById("dressModel").style.left = "50%";
+            document.getElementById("dressBottomModel").style.left = "50%";
+
+            const img = document.getElementById("uploadedImage");
+            img.src = URL.createObjectURL(file);
+            img.style.display = "block";
+            document.getElementById("camera").style.display = "none";
+            let arCanvas = document.getElementById("ar-canvas");
+            if (arCanvas) arCanvas.style.display = "none";
+
+            document.getElementById("avatarModel").style.display = "none";
+            document.getElementById("dressModel").style.display = "block";
+            
+            document.getElementById("dressModel").style.top = "215px";
+            document.getElementById("uploadedImage").style.transform = "scaleX(1)";
+            updateScales();
+        }
+
+        // --- Drag and Drop Logic ---
+        const dropZone = document.getElementById('dropZone');
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, e => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+
+        dropZone.addEventListener('drop', e => {
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleImageFile(file);
+            }
+        }, false);
+
+        function tryAvatar(gender) {
+            isTracking = false; // Stop tracking
+            document.getElementById("dressModel").style.left = "50%";
+            document.getElementById("dressBottomModel").style.left = "50%";
+
+            document.getElementById("camera").style.display = "none";
+            let arCanvas = document.getElementById("ar-canvas");
+            if (arCanvas) arCanvas.style.display = "none";
+
+            // Hide the 3D avatar completely
+            document.getElementById("avatarModel").style.display = "none";
+
+            // Move the 3D container up to match the 2D mannequin's shoulders (for fallback)
+            document.getElementById("dressModel").style.top = "100px";
+            document.getElementById("dressBottomModel").style.top = "220px";
+
+            let bgImage = document.getElementById("uploadedImage");
+
+            // Ensure the image fits within the container properly without zooming in
+            bgImage.style.objectFit = "contain";
+            bgImage.style.transform = "scaleX(1)"; // Prevent mirroring
+
+            // Define custom draped avatars for specific clothes
+            // You can paste the code for other clothes here by copying the format below
+            const drapedAvatars = {
+                "model/image1.glb": { male: "drapping/1M.jpeg", female: "drapping/1F.jpeg" },
+                "model/image2.glb": { male: "drapping/2M.jpeg", female: "drapping/2F.jpeg" },
+                "model/image3.glb": { female: "drapping/3F.jpeg" },
+                "model/image4.glb": { female: "drapping/4F.jpeg" },
+                "model/image5.glb": { female: "drapping/5F.jpeg" },
+                "model/image6.glb": { female: "drapping/6F.jpeg" },
+                "model/image7.glb": { male: "drapping/7M.jpeg", female: "drapping/7F.jpeg" },
+                "model/image8.glb": { male: "drapping/8M.jpeg", female: "drapping/8F.jpeg" },
+                "model/image9.glb": { female: "drapping/9F.jpeg" },
+                "model/image10.glb": { female: "drapping/10F.jpeg" },
+                "model/image11.glb": { female: "drapping/11F.jpeg" },
+                "model/image12.glb": { male: "drapping/12M.jpeg", female: "drapping/12F.jpeg" },
+                "model/image13.glb": { female: "drapping/13F.jpeg" },
+                "model/image14.glb": { female: "drapping/14F.jpeg" },
+                "model/image15.glb": { male: "drapping/15M.jpeg", female: "drapping/15F.jpeg" },
+                "model/image16.glb": { male: "drapping/16M.jpeg" },
+                "model/image17.glb": { female: "drapping/17F.jpeg" },
+                "model/image18.glb": { male: "drapping/18M.jpeg", female: "drapping/18F.jpeg" },
+                "model/image19.glb": { male: "drapping/19M.jpeg", female: "drapping/19F.jpeg" },
+                "model/image20.glb": { male: "drapping/20M.jpeg" },
+                "model/imageA.glb": { female: "drapping/1A.jpeg" },
+                "model/imageB.glb": { female: "drapping/2B.jpeg" },
+                "model/imageC.glb": { male: "drapping/3CM.jpeg", female: "drapping/3CF.jpeg" },
+                "model/imageD.glb": { female: "drapping/4D.jpeg" }
+            };
+
+            // Set the 2D background picture
+            if (drapedAvatars[cloth] && drapedAvatars[cloth][gender]) {
+                // Use the specific draped avatar for this cloth
+                bgImage.src = drapedAvatars[cloth][gender];
+
+                // Hide the 3D models because the 2D image is already draped
+                document.getElementById("dressModel").style.display = "none";
+                document.getElementById("dressBottomModel").style.display = "none";
+            } else {
+                // Fallback to the default naked avatar if not defined
+                if (gender === 'female') {
+                    bgImage.src = "model/female_pic.png";
+                } else {
+                    bgImage.src = "model/male_pic.png";
+                }
+
+                // Show the 3D clothing
+                document.getElementById("dressModel").style.display = "block";
+                if (document.getElementById("dressBottomModel").src) {
+                    document.getElementById("dressBottomModel").style.display = "block";
+                }
+            }
+
+            // Show the background picture
+            bgImage.style.display = "block";
+
+            // Automatically rescale to perfectly fit the specific 2D mannequin
+            updateScales();
+        }
+
+        // Sync the Avatar's camera behind the Dress whenever the user rotates it
+        document.getElementById("dressModel").addEventListener('camera-change', (event) => {
+            let avatarModel = document.getElementById("avatarModel");
+            let bottomModel = document.getElementById("dressBottomModel");
+
+            if (avatarModel.style.display !== 'none') {
+                try {
+                    avatarModel.cameraOrbit = event.target.cameraOrbit;
+                    avatarModel.cameraTarget = event.target.cameraTarget;
+                    avatarModel.fieldOfView = event.target.fieldOfView;
+                } catch (e) { }
+            }
+
+            if (bottomModel.style.display !== 'none') {
+                try {
+                    bottomModel.cameraOrbit = event.target.cameraOrbit;
+                    bottomModel.cameraTarget = event.target.cameraTarget;
+                    bottomModel.fieldOfView = event.target.fieldOfView;
+                } catch (e) { }
+            }
+        });
+
+        function tryBottom(modelSrc) {
+            let bottomModel = document.getElementById("dressBottomModel");
+            if (modelSrc === "none") {
+                bottomModel.style.display = "none";
+                bottomModel.src = "";
+            } else {
+                bottomModel.src = modelSrc;
+                bottomModel.style.display = "block";
+            }
+        }
+
+        function toggleTop() {
+            let topModel = document.getElementById("dressModel");
+            let btn = document.getElementById("toggleTopBtn");
+            if (topModel.style.opacity === "0") {
+                topModel.style.opacity = "1";
+                btn.innerText = "Remove Upper";
+            } else {
+                topModel.style.opacity = "0";
+                btn.innerText = "Restore Upper";
+            }
+        }
+
+        function updateScales() {
+            const scaleMap = { 'S': 1.1, 'M': 1.35, 'L': 1.55, 'XL': 1.75, 'XXL': 1.95 };
+
+            let upperVal = document.getElementById("upperSizeSelect").value || "M";
+            let bottomVal = document.getElementById("bottomSizeSelect").value || "M";
+
+            let upperBaseScale = scaleMap[upperVal] || 1.0;
+            let bottomBaseScale = scaleMap[bottomVal] || 1.0;
+            let avatarScale = scaleMap['M']; // the human mannequin itself stays default M!
+
+            let bgImage = document.getElementById("uploadedImage");
+            let multiplier = 1.0;
+
+            // If the 2D mannequins are visible, dynamically shrink the clothes to wrap them tightly
+            if (bgImage.style.display !== "none") {
+                if (bgImage.src.includes("male_pic")) {
+                    multiplier = 0.60;
+                } else if (bgImage.src.includes("female_pic")) {
+                    multiplier = 0.77;
+                }
+            }
+
+            upperBaseScale *= multiplier;
+            bottomBaseScale *= multiplier;
+            avatarScale *= multiplier;
+
+            // update transform but keep the centering X-translation
+            document.getElementById("dressModel").style.transform = `translateX(-50%) scale(${upperBaseScale})`;
+            document.getElementById("dressBottomModel").style.transform = `translateX(-50%) scale(${bottomBaseScale})`;
+
+            // Avatar stays at default M scale (modified by gender multiplier) so the "body" doesn't warp when changing shirt sizes
+            document.getElementById("avatarModel").style.transform = `translateX(-50%) scale(${avatarScale})`;
+        }
+
+        /* =========================================
+           Advanced WebXR Features 
+        ========================================= */
+
+        // 1. Color Customization (Live WebGL Dyeing)
+        async function changeColor(hexColor) {
+            const modelViewer = document.getElementById("dressModel");
+            if (!modelViewer.model || !modelViewer.model.materials) return;
+
+            // Parse Hex to RGB normalized arrays
+            const colorString = hexColor.replace('#', '');
+            const r = parseInt(colorString.substring(0, 2), 16) / 255;
+            const g = parseInt(colorString.substring(2, 4), 16) / 255;
+            const b = parseInt(colorString.substring(4, 6), 16) / 255;
+
+            // Traverse the Scene Graph to update the BaseColorFactor in WebGL
+            for (let mat of modelViewer.model.materials) {
+                if (mat.pbrMetallicRoughness) {
+                    mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, 1.0]);
+                }
+            }
+        }
+
+        // 2. Adjust Lighting Intensity via Exposure
+        function adjustLighting(value) {
+            const topModel = document.getElementById("dressModel");
+            const bottomModel = document.getElementById("dressBottomModel");
+            const avatar = document.getElementById("avatarModel");
+
+            // Dynamically update the global shader exposure values
+            topModel.exposure = value;
+            bottomModel.exposure = value;
+            avatar.exposure = value;
+        }
+
+        // 3. AR Snapshot Generator (Web Canvas Manipulation)
+        async function takeSnapshot() {
+            try {
+                const video = document.getElementById("camera");
+                const uploadedImage = document.getElementById("uploadedImage");
+                const modelViewer = document.getElementById("dressModel");
+                const canvas = document.createElement("canvas");
+
+                // Sync to Virtual Mirror dimensions
+                canvas.width = 400;
+                canvas.height = 620;
+                const ctx = canvas.getContext("2d");
+
+                // A. Draw Background (Video or Image)
+                ctx.save();
+                if (video.style.display !== "none" && video.readyState >= 2) {
+                    ctx.translate(canvas.width, 0);
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                } else if (uploadedImage.style.display !== "none" && uploadedImage.src) {
+                    ctx.drawImage(uploadedImage, 0, 0, canvas.width, canvas.height);
+                } else {
+                    ctx.fillStyle = "#fff8f0";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+                ctx.restore();
+
+                // B. Draw Top 3D Model over video
+                if (modelViewer.style.display !== "none" && modelViewer.src) {
+                    try {
+                        // toBlob is robust for generating images from model-viewer
+                        const blob = await modelViewer.toBlob({ idealAspect: true });
+                        if (blob) {
+                            const modelBlobURL = URL.createObjectURL(blob);
+                            const modelImg = new Image();
+                            modelImg.src = modelBlobURL;
+                            await new Promise((resolve) => { modelImg.onload = resolve; });
+                            let cssTop = parseInt(modelViewer.style.top || "215");
+                            ctx.drawImage(modelImg, 0, cssTop, 400, 550);
+                            URL.revokeObjectURL(modelBlobURL);
+                        }
+                    } catch (err) {
+                        console.warn("Could not draw top model for snapshot:", err);
+                    }
+                }
+
+                // C. Draw Bottom 3D Model if active
+                let bottom = document.getElementById("dressBottomModel");
+                if (bottom.style.display !== "none" && bottom.src) {
+                    try {
+                        const blob = await bottom.toBlob({ idealAspect: true });
+                        if (blob) {
+                            const bottomURL = URL.createObjectURL(blob);
+                            const bottomImg = new Image();
+                            bottomImg.src = bottomURL;
+                            await new Promise((resolve) => { bottomImg.onload = resolve; });
+                            let bTop = parseInt(bottom.style.top || "400");
+                            ctx.drawImage(bottomImg, 0, bTop, 400, 550);
+                            URL.revokeObjectURL(bottomURL);
+                        }
+                    } catch (err) {
+                        console.warn("Could not draw bottom model for snapshot:", err);
+                    }
+                }
+
+                // D. Fire browser download event
+                const link = document.createElement('a');
+                link.download = 'My_ETryWear_Outfit.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (err) {
+                console.error("Snapshot error:", err);
+                alert("Sorry, could not generate snapshot right now. Make sure everything is fully loaded!");
+            }
+        }
+
+        /* Default: camera on */
+        startCamera();
+
+        /* =========================================
+           Python AI Backend Integration (WebSockets)
+        ========================================= */
+        let socket = null;
+        let streamingToBackend = false;
+        let currentSource = null;
+        let isReadyForNextFrame = true;
+
+        async function tryViaPythonBackend() {
+            const video = document.getElementById("camera");
+            const uploadedImage = document.getElementById("uploadedImage");
+            const aiBtn = document.getElementById("pythonAIBtn");
+
+            if (streamingToBackend) {
+                stopStreaming();
+                return;
+            }
+
+            // Determine the source to pull frames from
+            if (video.style.display !== "none" && video.readyState >= 2) {
+                currentSource = video;
+            } else if (uploadedImage.style.display !== "none" && uploadedImage.src) {
+                currentSource = uploadedImage;
+            } else {
+                alert("Please start the camera or upload an image first.");
+                return;
+            }
+
+            // Initialize socket if not already done
+            if (!socket) {
+                const socketUrl = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || !window.location.hostname) 
+                    ? "http://127.0.0.1:5050" 
+                    : `http://${window.location.hostname}:5050`;
+                
+                socket = io(socketUrl, { reconnectionAttempts: 3 });
+
+                socket.on('connect', () => {
+                    updateAIStatus('online');
+                });
+
+                socket.on('disconnect', () => {
+                    updateAIStatus('offline');
+                    stopStreaming();
+                });
+
+                socket.on('connect_error', (err) => {
+                    console.error("AI Connection Error:", err);
+                    updateAIStatus('offline');
+                    alert("Could not connect to Python AI Backend. Please make sure 'app.py' is running on port 5050.");
+                    stopStreaming();
+                });
+
+                socket.on('frame_processed', function (data) {
+                    if (!streamingToBackend) return;
+                    
+                    uploadedImage.src = data.result;
+                    uploadedImage.style.display = "block";
+                    uploadedImage.style.transform = "scaleX(1)"; 
+                    
+                    // Remove processing pulse
+                    uploadedImage.classList.remove('ai-processing');
+                    updateAIStatus('online');
+
+                    // Hide 3D models and raw video
+                    video.style.display = "none";
+                    document.getElementById("dressModel").style.display = "none";
+                    document.getElementById("dressBottomModel").style.display = "none";
+                    document.getElementById("avatarModel").style.display = "none";
+                    isTracking = false;
+                    
+                    isReadyForNextFrame = true;
+                });
+            } else if (!socket.connected) {
+                socket.connect();
+            }
+
+            function updateAIStatus(status) {
+                const el = document.getElementById('aiStatus');
+                if (!el) return;
+                el.className = 'ai-status-indicator status-' + status;
+                if (status === 'online') el.innerHTML = '<i class="fas fa-circle"></i> AI Backend: Online';
+                else if (status === 'offline') el.innerHTML = '<i class="fas fa-circle"></i> AI Backend: Offline';
+                else if (status === 'processing') el.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI Processing...';
+            }
+
+            function stopStreaming() {
+                streamingToBackend = false;
+                currentSource = null;
+                isReadyForNextFrame = true;
+                aiBtn.innerHTML = '<i class="fas fa-magic"></i> AI Try-On (Python)';
+                aiBtn.style.background = 'linear-gradient(135deg, #a855f7, #ec4899)';
+                uploadedImage.classList.remove('ai-processing');
+                if (video.readyState >= 2) {
+                    video.style.display = "block";
+                    uploadedImage.style.display = "none";
+                }
+            }
+
+            streamingToBackend = true;
+            isReadyForNextFrame = true;
+            aiBtn.innerHTML = '<i class="fas fa-stop"></i> Stop AI Try-On';
+            aiBtn.style.background = '#ef4444';
+
+            const canvas = document.createElement("canvas");
+            canvas.width = 400;
+            canvas.height = 620;
+            const ctx = canvas.getContext("2d");
+
+            function getCategory(clothId) {
+                const bottomIds = ['image5', 'image6', 'image7', 'image8', 'image9', 'image14', 'image15'];
+                const id = clothId.split('/').pop().split('.')[0];
+                return bottomIds.includes(id) ? 'bottom' : 'upper';
+            }
+
+            function sendFrame() {
+                if (!streamingToBackend) return;
+
+                if (isReadyForNextFrame && currentSource && socket.connected) {
+                    isReadyForNextFrame = false;
+                    
+                    ctx.save();
+                    if (currentSource === video) {
+                        ctx.translate(canvas.width, 0);
+                        ctx.scale(-1, 1);
+                    }
+                    ctx.drawImage(currentSource, 0, 0, canvas.width, canvas.height);
+                    ctx.restore();
+
+                    const imageDataUrl = canvas.toDataURL('image/jpeg', 0.5);
+
+                    uploadedImage.classList.add('ai-processing');
+                    updateAIStatus('processing');
+
+                    const category = getCategory(cloth);
+                    const size = category === 'bottom'
+                        ? document.getElementById("bottomSizeSelect").value
+                        : document.getElementById("upperSizeSelect").value;
+
+                    socket.emit('process_frame', {
+                        image: imageDataUrl,
+                        cloth: cloth,
+                        size: size,
+                        category: category
+                    });
+                }
+
+                setTimeout(() => {
+                    requestAnimationFrame(sendFrame);
+                }, isReadyForNextFrame ? 100 : 200);
+            }
+
+            sendFrame();
+        }
+
+        // --- Theme Management Synchronization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('styleBayTheme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+        });
+    </script>
+
+
+</body>
+
+</html>
